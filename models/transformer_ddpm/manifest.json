@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "paths_relative_to": "this manifest directory",
+  "model": {
+    "name": "transformer_ddpm",
+    "checkpoint": "best.pt",
+    "update": 484000,
+    "sha256": "1fda391f6129ab34b0de98ebd98caed679dcd738b224411f6c62297875643401",
+    "config": {
+      "diffusion_steps": 256,
+      "width": 256,
+      "heads": 8,
+      "layers": 6,
+      "feedforward": 1024,
+      "dropout": 0.1
+    }
+  },
+  "dataset": {
+    "name": "POP909",
+    "samples_sha256": "c5a2c648a05391546fb8102ffa9b89a7244a12a811bba41f6972be0b373df256",
+    "processed_source": "https://github.com/duxingzhe520/Monophonic-Music-Sample-Dataset",
+    "processed_commit": "a3708d568b2a2f97b57b41a54a4aefffa84aff6e"
+  },
+  "training": {
+    "completed_updates": 500000,
+    "configuration": {
+      "steps": 500000,
+      "batch_size": 128,
+      "lr": 0.0002,
+      "warmup_steps": 500,
+      "eval_every": 1000,
+      "seed": 7,
+      "optimizer": "AdamW",
+      "clip_grad_norm": 1.0
+    }
+  },
+  "validation": {
+    "split": "validation",
+    "configuration": {
+      "noise_steps": [
+        64,
+        128,
+        192
+      ],
+      "groups": 32,
+      "seed": 7,
+      "batch_size": 16
+    },
+    "best_pitch_recovery": 0.5010502892231495,
+    "direct_decode_pitch_recovery": 0.42859264723217855,
+    "not_an_independent_test": true
+  },
+  "inference": {
+    "device": "cpu",
+    "torch_version": "2.7.1+cu118",
+    "diffusion_steps": 256
+  },
+  "curves": {
+    "loss_png": "curves/loss.png",
+    "loss_pdf": "curves/loss.pdf",
+    "pitch_recovery_png": "curves/pitch_recovery.png",
+    "pitch_recovery_pdf": "curves/pitch_recovery.pdf",
+    "data": "curves/curve_data.json"
+  },
+  "generation": {
+    "input": "Gaussian noise; no source melody",
+    "meter": "4/4",
+    "valid_steps": 128,
+    "steps_per_quarter": 4,
+    "samples": [
+      {
+        "seed": 17,
+        "jsonl": "generation/seed_017.jsonl",
+        "midi": "generation/seed_017.mid",
+        "mp3": "generation/seed_017.mp3"
+      },
+      {
+        "seed": 42,
+        "jsonl": "generation/seed_042.jsonl",
+        "midi": "generation/seed_042.mid",
+        "mp3": "generation/seed_042.mp3"
+      }
+    ]
+  },
+  "reconstruction": {
+    "sample_id": "pop909:034@129",
+    "source_midi": "POP909/034/034.mid",
+    "song_title": "丁香花",
+    "split": "validation",
+    "bar_numbers": [
+      "130",
+      "139"
+    ],
+    "meter": "3/4",
+    "valid_steps": 120,
+    "steps_per_quarter": 4,
+    "seed": 17,
+    "original_midi": "reconstruction/original.mid",
+    "original_mp3": "reconstruction/original.mp3",
+    "jsonl_row_order": [
+      "original",
+      "noisy",
+      "reconstructed"
+    ],
+    "samples": [
+      {
+        "noise_step": 64,
+        "jsonl": "reconstruction/t_064.jsonl",
+        "noisy_midi": "reconstruction/noisy_t_064.mid",
+        "noisy_mp3": "reconstruction/noisy_t_064.mp3",
+        "reconstructed_midi": "reconstruction/reconstructed_t_064.mid",
+        "reconstructed_mp3": "reconstruction/reconstructed_t_064.mp3",
+        "comparison_mp3": "reconstruction/comparison_t_064.mp3"
+      },
+      {
+        "noise_step": 128,
+        "jsonl": "reconstruction/t_128.jsonl",
+        "noisy_midi": "reconstruction/noisy_t_128.mid",
+        "noisy_mp3": "reconstruction/noisy_t_128.mp3",
+        "reconstructed_midi": "reconstruction/reconstructed_t_128.mid",
+        "reconstructed_mp3": "reconstruction/reconstructed_t_128.mp3",
+        "comparison_mp3": "reconstruction/comparison_t_128.mp3"
+      }
+    ],
+    "comparison_segment_starts_seconds": {
+      "original": 0,
+      "noisy": 19,
+      "reconstructed": 38
+    },
+    "original_is": "Clean quantized dataset excerpt, not vocals or the full original song"
+  },
+  "audio": {
+    "renderer": "Fixed additive harmonic keyboard-like tone; FFmpeg libmp3lame; not a singer recording",
+    "bpm": 100,
+    "sample_rate_hz": 44100,
+    "channels": 1,
+    "midi_velocity": 80,
+    "mp3_bitrate_kbps": 128,
+    "harmonics": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7
+    ],
+    "harmonic_amplitudes": [
+      1.0,
+      0.38,
+      0.23,
+      0.12,
+      0.055,
+      0.025
+    ],
+    "harmonic_decay_seconds": [
+      2.5,
+      1.2,
+      0.85,
+      0.6,
+      0.4,
+      0.19
+    ],
+    "attack_time_constant_seconds": 0.004,
+    "release_seconds": 0.14,
+    "gain_policy": "Shared within each originally rendered example set; peak 0.70 before encoding; no pitch/timing edits",
+    "recorded_reconstruction_gain": null,
+    "recorded_generation_gain": null
+  },
+  "files_sha256": {
+    "best.pt": "1fda391f6129ab34b0de98ebd98caed679dcd738b224411f6c62297875643401",
+    "curves/curve_data.json": "a6c8118308ec19c2c6157ce36e6806fedff5b9ef3a8def4b53aaee694b589f61",
+    "curves/loss.pdf": "5e20159630ba5ea216bd545c35ee91878f10f986918ebe561f69a71c6b5048bf",
+    "curves/loss.png": "518d0ac0633269bf3ee10367cb57dcd9d1288e5d154875390c34d9e89956b766",
+    "curves/pitch_recovery.pdf": "f8e9f4ca19b6a4e4c79d6fa82644996f87b3cfdfc0958244b1f080a708f3bd2c",
+    "curves/pitch_recovery.png": "d8248d4561a2679e6a11f77ed6eb703dd31ec0a9d1a67dc239c6902aaacb0971",
+    "generation/seed_017.jsonl": "c53109bd250ffeb7167d4975887200cf88c96faaa1f7cebd5795c4d1e0d0cb29",
+    "generation/seed_017.mid": "11e6e1c6f88d206a26734808e6baf8add221c9f0fc2f008562f04582a534dc22",
+    "generation/seed_017.mp3": "c07f54af2a2c453cc1da11aa5efe2110271985bee6db47bfd1c21114c7631ecf",
+    "generation/seed_042.jsonl": "0cb6e8a94103619d73577c32ca63959e1ba7bbbefd999cdcbf65733f6da21a28",
+    "generation/seed_042.mid": "bd5f84a5ded4d3ff95642bab8aa959d82cdd7ac5e88f0d6a086d49cb5fa03845",
+    "generation/seed_042.mp3": "afe9f29a1892fdae9cf3f2ae1ca8ad4a47b663b1691c0f76d79e9fa04560db39",
+    "reconstruction/comparison_t_064.mp3": "d9c6da53c4ac97a350409af1018ab3d9e84ae0f1e2d7b57b731f6b61d6d6c9e0",
+    "reconstruction/comparison_t_128.mp3": "0f5d43c616a2ddc50c0ab8fef9d81fbeee8907dffa18c79552419d2d9a8ddf96",
+    "reconstruction/noisy_t_064.mid": "77bb27aeb3f5f8964437fc7f1738cc12870d41b8e948fa00e079383437159905",
+    "reconstruction/noisy_t_064.mp3": "f08b9f52d76fc0be86621a8dcd6545c4334a7bae7c3504a29e6f653c4b9acf88",
+    "reconstruction/noisy_t_128.mid": "b347125f293a4dfda5f620aa4190e1bd9004072bc2942dc22f603026f71ee0c7",
+    "reconstruction/noisy_t_128.mp3": "8046f1c3db14c466767a68069e7f028333c90e9cde1fa0bae4f8c577d81015b3",
+    "reconstruction/original.mid": "2a08f7aee2f9144b39b06ed81238e4b3f59d803f5a57a735ff65ad42ed1d2823",
+    "reconstruction/original.mp3": "2bffa624382326d44b05814b3c541044011d9d7330dac0f9503dd58f82481ff8",
+    "reconstruction/reconstructed_t_064.mid": "2a08f7aee2f9144b39b06ed81238e4b3f59d803f5a57a735ff65ad42ed1d2823",
+    "reconstruction/reconstructed_t_064.mp3": "2bffa624382326d44b05814b3c541044011d9d7330dac0f9503dd58f82481ff8",
+    "reconstruction/reconstructed_t_128.mid": "3e7eba07f754c99bc1c79c7e70f652c6375c11e71574275e70ceee24b7312568",
+    "reconstruction/reconstructed_t_128.mp3": "f2c9ad4aa2d0db965355d4a31e7281e5036c931ff5678c8f354b6b6bc4bfc272",
+    "reconstruction/t_064.jsonl": "4039c705e814bee4d4d9c2f5689e713e4c2210b15ab851524d5b7d03e2f4f68c",
+    "reconstruction/t_128.jsonl": "04b549862b082aae6193f0d8459ea0c4bcf349d742b5b981f79662a2b5b3e122"
+  }
+}

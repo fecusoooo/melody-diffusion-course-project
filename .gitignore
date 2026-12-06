@@ -9,5 +9,5 @@ __pycache__/
 *.pt
 *.pth
 *.ckpt
-!pretrained/best.pt
-!pretrained/unet_ddpm/best.pt
+!models/transformer_ddpm/best.pt
+!models/unet_ddpm/best.pt
