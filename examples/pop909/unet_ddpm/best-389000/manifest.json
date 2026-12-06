@@ -1,0 +1,100 @@
+{
+  "model": {
+    "architecture": "unet_ddpm",
+    "update": 389000,
+    "checkpoint": "pretrained/unet_ddpm/best.pt",
+    "checkpoint_path_relative_to": "repository root",
+    "sha256": "2737577146e7bc1e2af7730492e1ad72eb5cddd1e8d4aece0605248f2c7eb98e",
+    "inference_device": "cpu"
+  },
+  "data": {
+    "source_dataset": "POP909",
+    "dataset_sha256": "c5a2c648a05391546fb8102ffa9b89a7244a12a811bba41f6972be0b373df256",
+    "sample_id": "pop909:034@129",
+    "source_path": "POP909/034/034.mid",
+    "song_title": "丁香花",
+    "split": "validation",
+    "bar_numbers": [
+      "130",
+      "139"
+    ],
+    "meter": "3/4",
+    "valid_steps": 120,
+    "steps_per_quarter": 4
+  },
+  "sampling": {
+    "seed": 17,
+    "noise_steps": [
+      64,
+      128
+    ],
+    "diffusion_steps": 256,
+    "jsonl_row_order": [
+      "original",
+      "noisy",
+      "reconstructed"
+    ]
+  },
+  "audio": {
+    "renderer": "Fixed additive harmonic keyboard-like tone, FFmpeg libmp3lame, not a singer recording",
+    "bpm": 100,
+    "midi_velocity": 80,
+    "sample_rate_hz": 44100,
+    "channels": 1,
+    "mp3_bitrate_kbps": 128,
+    "harmonics": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7
+    ],
+    "harmonic_amplitudes": [
+      1.0,
+      0.38,
+      0.23,
+      0.12,
+      0.055,
+      0.025
+    ],
+    "harmonic_decay_seconds": [
+      2.5,
+      1.2,
+      0.85,
+      0.6,
+      0.4,
+      0.19
+    ],
+    "attack_time_constant_seconds": 0.004,
+    "release_seconds": 0.14,
+    "shared_gain": 0.4811450318301017,
+    "comparison_segment_starts_seconds": {
+      "original": 0,
+      "noisy": 19,
+      "reconstructed": 38
+    }
+  },
+  "example_pitch_matches": {
+    "original_onsets": 29,
+    "t64": 27,
+    "t128": 5
+  },
+  "note": "Same original and noisy token sequences as the Transformer best-484000 examples; illustrative excerpt, not aggregate validation performance.",
+  "files_sha256": {
+    "comparison-t128.mp3": "fd73be0f1a1b988b6aabba2c619986af927e1ac15df4def2f57c908f9ccef238",
+    "comparison-t64.mp3": "cfe5492462fefd04c9adc0c7a5461f9f69f2f1ed5a7729deb84b7c87e8f86ab7",
+    "noisy-t128.mid": "b347125f293a4dfda5f620aa4190e1bd9004072bc2942dc22f603026f71ee0c7",
+    "noisy-t128.mp3": "8046f1c3db14c466767a68069e7f028333c90e9cde1fa0bae4f8c577d81015b3",
+    "noisy-t64.mid": "77bb27aeb3f5f8964437fc7f1738cc12870d41b8e948fa00e079383437159905",
+    "noisy-t64.mp3": "f08b9f52d76fc0be86621a8dcd6545c4334a7bae7c3504a29e6f653c4b9acf88",
+    "original.mid": "2a08f7aee2f9144b39b06ed81238e4b3f59d803f5a57a735ff65ad42ed1d2823",
+    "original.mp3": "2bffa624382326d44b05814b3c541044011d9d7330dac0f9503dd58f82481ff8",
+    "reconstructed-t128.mid": "0e648d66789b6d89c657e412e10792b491bf2d766144c8d791e1ceae108c9b40",
+    "reconstructed-t128.mp3": "0cdaec0471a481362005101f6991e07f6db6dfde1a01cebe03288a265392e2b6",
+    "reconstructed-t64.mid": "f54d0344785649467dc707b46171fe87b706c6dda72361d8647b7b2b2680f384",
+    "reconstructed-t64.mp3": "605873bfaaadfe6ddf72f543832f097667ca346886fcd69032c0748fa68a6f0c",
+    "reconstruction-t128.jsonl": "12074f4e7785ea6cb09b08b209ba0a0075aacca75ed10d08a00ef9101af57a92",
+    "reconstruction-t64.jsonl": "0c966ec35094297603bb2d129d4a40d4abb262dc371f0a51d75d1165cd63321b"
+  }
+}

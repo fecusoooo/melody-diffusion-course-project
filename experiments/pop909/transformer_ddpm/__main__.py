@@ -4,8 +4,8 @@ import argparse
 
 import torch
 
-from .inference import add_inference_commands
-from .training import add_training_commands
+from ..inference import add_inference_commands
+from ..training import add_training_commands
 
 
 def main():

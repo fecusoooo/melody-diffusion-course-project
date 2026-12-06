@@ -1,25 +1,26 @@
 """Explicit held-out assessment and listening examples from a POP909 checkpoint."""
 
 import json
+from functools import partial
 from pathlib import Path
 from uuid import uuid4
 
 import torch
 
 from tools.melody_format import STEPS, STEPS_PER_QUARTER, sample_tokens, segment_layout
-from ..data import DEFAULT_DATA, file_sha256, load_splits
-from .evaluation import evaluate
-from .model import Config, CosineDDPM, METER_TO_ID, VOCAB, MelodyTransformer, conditions, decode, pack
-from .training import load_checkpoint
+from .data import DEFAULT_DATA, file_sha256, load_splits
+from .transformer_ddpm.evaluation import evaluate
+from .transformer_ddpm.model import CosineDDPM, METER_TO_ID, VOCAB, conditions, decode, pack
+from .training import DIFFUSION_STEPS, _components, load_checkpoint
 
 
-def restore(path, device):
-    checkpoint = load_checkpoint(path, for_inference=True)
-    cfg = Config(**checkpoint['model_config'])
-    model = MelodyTransformer(cfg).to(device)
+def restore(path, device, model_type='transformer'):
+    checkpoint = load_checkpoint(path, for_inference=True, model_type=model_type)
+    cfg, model_factory = _components(model_type)
+    model = model_factory(cfg).to(device)
     model.load_state_dict(checkpoint['model'])
     model.eval()
-    return checkpoint, model, CosineDDPM(device, cfg.diffusion_steps)
+    return checkpoint, model, CosineDDPM(device, DIFFUSION_STEPS)
 
 
 def split_rows(checkpoint, path, split):
@@ -38,10 +39,10 @@ def write_rows(path, rows):
 
 
 @torch.inference_mode()
-def assess(args, device):
+def assess(args, device, *, model_type='transformer'):
     if args.out is not None and args.out.exists():
         raise FileExistsError(args.out)
-    checkpoint, model, ddpm = restore(args.checkpoint, device)
+    checkpoint, model, ddpm = restore(args.checkpoint, device, model_type)
     rows = split_rows(checkpoint, args.data, args.split)
     # By default validate reproduces the selection panel; final test covers every window.
     opts = dict(checkpoint['eval_config'])
@@ -64,10 +65,10 @@ def assess(args, device):
 
 
 @torch.inference_mode()
-def generate(args, device):
+def generate(args, device, *, model_type='transformer'):
     if args.out.exists():
         raise FileExistsError(args.out)
-    checkpoint, model, ddpm = restore(args.checkpoint, device)
+    checkpoint, model, ddpm = restore(args.checkpoint, device, model_type)
     if args.meter not in checkpoint['train_meters']:
         raise ValueError(f"meter {args.meter} was not seen in this checkpoint's training split")
     bars, length = segment_layout(args.meter)
@@ -86,10 +87,10 @@ def generate(args, device):
 
 
 @torch.inference_mode()
-def reconstruct(args, device):
+def reconstruct(args, device, *, model_type='transformer'):
     if args.out.exists():
         raise FileExistsError(args.out)
-    checkpoint, model, ddpm = restore(args.checkpoint, device)
+    checkpoint, model, ddpm = restore(args.checkpoint, device, model_type)
     if not 0 <= args.noise_step <= ddpm.steps:
         raise ValueError(f'--noise-step must be in [0, {ddpm.steps}]')
     rows = split_rows(checkpoint, args.data, args.split)
@@ -114,10 +115,11 @@ def reconstruct(args, device):
     print(f"{args.split}: {row['sample_id']}, t={args.noise_step}, original/noisy/reconstructed: {args.out}")
 
 
-def add_inference_commands(commands):
+def add_inference_commands(commands, *, model_type='transformer'):
+    _components(model_type)
     for name, split in [('validate', 'validation'), ('test', 'test')]:
         cli = commands.add_parser(name)
-        cli.set_defaults(handler=assess, split=split)
+        cli.set_defaults(handler=partial(assess, model_type=model_type), split=split)
         cli.add_argument('--checkpoint', type=Path, required=True)
         cli.add_argument('--data', type=Path, default=DEFAULT_DATA)
         cli.add_argument('--groups', type=int, help='fixed number of songs (one excerpt each); 0 = every excerpt')
@@ -126,10 +128,10 @@ def add_inference_commands(commands):
         cli.add_argument('--seed', type=int)
         cli.add_argument('--out', type=Path, help='new JSON report; default: stdout')
     gen = commands.add_parser('generate')
-    gen.set_defaults(handler=generate)
+    gen.set_defaults(handler=partial(generate, model_type=model_type))
     gen.add_argument('--meter', choices=METER_TO_ID, default='4/4')
     rec = commands.add_parser('reconstruct')
-    rec.set_defaults(handler=reconstruct)
+    rec.set_defaults(handler=partial(reconstruct, model_type=model_type))
     rec.add_argument('--data', type=Path, default=DEFAULT_DATA)
     rec.add_argument('--split', choices=('validation', 'test'), default='validation')
     rec.add_argument('--sample-id', help='default: first sample ID in the chosen split')
